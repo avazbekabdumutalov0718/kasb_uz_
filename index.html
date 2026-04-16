@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TryCareer</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --line: #e2e8f0;
+      --accent: #3b82f6;
+      --accent-soft: #dbeafe;
+      --success: #16a34a;
+      --warning: #f59e0b;
+      --radius: 16px;
+      --shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background: var(--bg); color: var(--text); }
+    body { min-height: 100vh; }
+
+    .app {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px 16px 96px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 99px;
+      background: linear-gradient(135deg, #60a5fa, #34d399);
+      box-shadow: 0 0 0 4px #dbeafe;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid #eef2f7;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    h1, h2, h3 { margin: 0 0 10px; letter-spacing: -0.02em; }
+    p { margin: 0 0 10px; color: var(--muted); line-height: 1.55; }
+
+    .hero h1 { font-size: 1.75rem; line-height: 1.2; margin-bottom: 12px; }
+
+    .grid { display: grid; gap: 12px; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .grid-3 { grid-template-columns: 1fr; }
+
+    .btn {
+      width: 100%;
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      cursor: pointer;
+      transition: transform .15s ease, opacity .2s ease, box-shadow .2s ease;
+    }
+    .btn:active { transform: scale(.98); }
+    .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 8px 20px rgba(59,130,246,.32); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-ghost { background: #f1f5f9; color: var(--text); }
+    .btn-success { background: #dcfce7; color: #166534; }
+    .btn:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; }
+
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: .78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .chip-accent { background: var(--accent-soft); color: #1d4ed8; }
+    .chip-soon { background: #fff7ed; color: #b45309; border: 1px solid #fed7aa; }
+    .chip-ok { background: #dcfce7; color: #166534; }
+
+    .career-card.active { border-color: #bfdbfe; box-shadow: 0 10px 24px rgba(59,130,246,.15); }
+    .career-title { font-size: 1.05rem; font-weight: 800; margin-bottom: 8px; }
+    .muted { color: var(--muted); }
+
+    .progress-wrap {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #60a5fa, #34d399);
+      transition: width .25s ease;
+      width: 0;
+    }
+
+    .option {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 9px;
+      cursor: pointer;
+      font-weight: 600;
+      color: #1e293b;
+    }
+    .option.selected { border-color: #93c5fd; background: #eff6ff; }
+
+    .list { margin: 0; padding-left: 18px; color: var(--muted); }
+    .list li { margin: 6px 0; }
+
+    .lesson-card.locked { opacity: 0.9; border: 1px dashed #f59e0b; background: #fffaf0; }
+
+    iframe {
+      width: 100%;
+      border: 0;
+      border-radius: 12px;
+      aspect-ratio: 16 / 9;
+      background: #0f172a;
+      margin-top: 10px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid #e2e8f0;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
+      z-index: 20;
+    }
+    .nav-btn {
+      border: 0;
+      background: transparent;
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: .74rem;
+      font-weight: 700;
+      color: #64748b;
+      cursor: pointer;
+    }
+    .nav-btn.active { color: #1d4ed8; background: #eff6ff; }
+
+    .empty-state { text-align: center; padding: 28px 10px; }
+
+    @media (min-width: 720px) {
+      .app { padding: 24px 20px 90px; }
+      .hero h1 { font-size: 2.2rem; }
+      .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .btn { width: auto; min-width: 180px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app" id="app" aria-live="polite"></main>
+
+  <nav class="bottom-nav" aria-label="Pastki navigatsiya">
+    <button class="nav-btn" data-nav="home">Bosh sahifa</button>
+    <button class="nav-btn" data-nav="quiz">Test</button>
+    <button class="nav-btn" data-nav="careers">Kasblar</button>
+    <button class="nav-btn" data-nav="dashboard">Dashboard</button>
+    <button class="nav-btn" data-nav="ai">AI Coach</button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'trycareer_v1';
+    const ACTIVE_CAREER = 'SMM menejer';
+
+    const questions = [
+      { q: "Sizga ko‘proq qaysi faoliyat yoqadi?", opts: ["Sayt yoki ilova bilan ishlash","Dizayn va vizual ishlar","Post yozish va auditoriya bilan ishlash","Raqamlar va tahlil"] },
+      { q: "Siz ko‘proq qanday usulda ishlashni yoqtirasiz?", opts: ["Yolg‘iz va chuqur fokus bilan","Jamoa bilan fikr almashib","Ijodiy va erkin","Muammo yechib natija chiqarib"] },
+      { q: "Quyidagilardan qaysi biri sizga yaqin?", opts: ["Kod yozish","Dizayn qilish","Kontent yaratish","Tahlil va rejalashtirish"] },
+      { q: "Qaysi natija sizni ko‘proq xursand qiladi?", opts: ["Ishlaydigan mahsulot","Chiroyli dizayn","Ko‘p ko‘rilgan post yoki video","Aniq xulosa va reja"] },
+      { q: "Sizga qaysi vosita qiziqroq?", opts: ["VS Code","Figma yoki Canva","Instagram yoki Telegram","Excel yoki Google Sheets"] },
+      { q: "Odamlar sizni ko‘proq qanday tariflaydi?", opts: ["Texnik fikrlaydi","Ijodkor","Muloqotga kuchli","Tartibli va rejalashtiruvchi"] },
+      { q: "Siz qaysi turdagi topshiriqni tanlaysiz?", opts: ["Landing page yasash","Poster yaratish","Caption yozish","Ma’lumotdan xulosa chiqarish"] },
+      { q: "Sizga qaysi yo‘nalish qiziq?", opts: ["Web va mobil texnologiyalar","Brending va dizayn","Marketing va media","Biznes va jarayon boshqaruvi"] },
+      { q: "Qaysi muammo sizga qiziqroq?", opts: ["Texnik muammoni hal qilish","Foydalanuvchi uchun qulaylik yaratish","Auditoriyani jalb qilish","Ishlarni tartibga solish"] },
+      { q: "Kelajakda nimaga yaqin bo‘lishni xohlaysiz?", opts: ["Developer","Dizayner","Marketing mutaxassisi","Analitik yoki menejer"] },
+      { q: "Sizga ko‘proq qaysi ish muhiti yoqadi?", opts: ["Kompyuter oldida mustaqil ishlash","Jamoa bilan brainstorming","Erkin ijodiy muhit","Reja va tartib asosida ishlash"] },
+      { q: "Siz qaysi ko‘nikmani tezroq rivojlantirishingiz mumkin deb o‘ylaysiz?", opts: ["Texnik ko‘nikma","Vizual ko‘nikma","Yozish va muloqot","Tahliliy fikrlash"] },
+      { q: "Qaysi natija siz uchun muhimroq?", opts: ["Biror narsa yaratish","Chiroyli ko‘rinish","Odamlarga ta’sir qilish","Ma’lumotni tushunish"] },
+      { q: "Sizga qaysi topshiriq qiziqroq?", opts: ["Koddagi xatoni topish","Dizaynni yaxshilash","Reklama matni yozish","Jadvalni tahlil qilish"] },
+      { q: "Siz yangi narsani qanday o‘rganasiz?", opts: ["Amalda qilib ko‘rib","Ko‘rib va ilhom olib","O‘qib va yozib","Tahlil qilib tushunib"] },
+      { q: "Sizga qaysi platforma yaqinroq?", opts: ["Web saytlar","Dizayn platformalari","Ijtimoiy tarmoqlar","Analitika vositalari"] },
+      { q: "Qaysi rolda o‘zingizni ko‘ra olasiz?", opts: ["Dasturchi","Dizayner","SMM menejer","Project manager yoki analyst"] },
+      { q: "Siz uchun ishda eng muhim narsa nima?", opts: ["Mahsulot yaratish","Estetika","Auditoriya o‘sishi","Tizim va natija"] }
+    ];
+
+    const careerCatalog = [
+      "SMM menejer","Frontend Developer","Backend Developer","Mobile App Developer","UX/UI Designer","QA Engineer","Cybersecurity Specialist","DevOps Engineer","AI Prompt Specialist","No-Code Developer",
+      "Grafik dizayner","Video montajchi","Motion Designer","Copywriter","Kontent yozuvchi","Brand Manager",
+      "Digital Marketing Specialist","SEO Specialist","Community Manager","Sales Manager","Project Manager","Product Manager","Business Analyst","Financial Analyst",
+      "Teacher / Educator","IELTS Instructor","Translator",
+      "HR Manager","Customer Support Specialist","Customer Success Specialist"
+    ];
+
+    const profileMap = {
+      tech: { label: "Texnologiya yo‘nalishi", career: "Frontend Developer", why: "Texnik fikrlash va mahsulot yaratishga qiziqasiz." },
+      design: { label: "Dizayn yo‘nalishi", career: "UX/UI Designer", why: "Vizual tafakkur va foydalanuvchi tajribasiga e’tibor kuchli." },
+      marketing: { label: "Marketing yo‘nalishi", career: "SMM menejer", why: "Kontent, muloqot va auditoriya o‘sishi sizga mos." },
+      analytics: { label: "Analitika yo‘nalishi", career: "Business Analyst", why: "Tahliliy yondashuv va reja asosida ishlashga moyilsiz." }
+    };
+
+    const careerDetails = {
+      "SMM menejer": { about: "Ijtimoiy tarmoqlarda brendni rivojlantirish, auditoriyani oshirish va kontent bilan ishlash.", difficulty: "O‘rta", time: "1-2 oy" },
+      "Frontend Developer": { about: "Veb interfeyslar yaratish va foydalanuvchi tajribasini kodda qurish.", difficulty: "O‘rta", time: "3-6 oy" },
+      "Business Analyst": { about: "Ma’lumotlarni tahlil qilish va biznes qarorlar uchun xulosa berish.", difficulty: "O‘rta", time: "2-4 oy" },
+      "UX/UI Designer": { about: "Qulay va chiroyli mahsulot dizaynini ishlab chiqish.", difficulty: "Boshlang‘ich-o‘rta", time: "2-4 oy" }
+    };
+
+    const smmLessons = [
+      { id: 1, title: "1-Dars: SMM nima?", desc: "Bu darsda SMM nima ekanligi, nima uchun kerakligi va biznesdagi roli tushuntiriladi.", url: "https://www.youtube.com/embed/nUn9bS_nmO4?si=Vvf1lSl3uNiJw3PV", active: true },
+      { id: 2, title: "2-Dars: Ijtimoiy tarmoqlar algoritmlari", desc: "Ijtimoiy tarmoqlardagi algoritmlar qanday ishlashi va kontent tarqalishiga qanday ta’sir qilishi tushuntiriladi.", url: "https://www.youtube.com/embed/LIhGq7NTbV8?si=ZumBV_ggNCfnsdXT", active: true },
+      { id: 3, title: "3-Dars: SMMda strategiya tuzish", desc: "Brend uchun oddiy SMM strategiyasini qanday tuzish, maqsad va reja yaratish ko‘rsatiladi.", url: "https://www.youtube.com/embed/bN7WAkffoM4?si=ZxmA1AkGYb-1OI-9", active: true },
+      { id: 4, title: "4-Dars: Raqobatchilar tahlili", desc: "Raqobatchilarni tahlil qilish, ularning kuchli tomonlarini ko‘rish va o‘zingizga xulosa olish tushuntiriladi.", url: "https://www.youtube.com/embed/ZJ-edYEgey0?si=EfqyUdcjfkUeUp20", active: true },
+      { id: 5, title: "5-Dars: SWOT tahlili nima?", desc: "SWOT tahlilning asoslari va uni SMM strategiyada qanday ishlatish ko‘rsatiladi.", url: "https://www.youtube.com/embed/BBddYvehWxQ?si=PEJrVj66BQZZx0M7", active: true },
+      { id: 6, title: "Instagram uchun kontent yaratish", active: false },
+      { id: 7, title: "Telegram uchun kontent yaratish", active: false },
+      { id: 8, title: "Reels va qisqa video ssenariy", active: false },
+      { id: 9, title: "Vizual kontent va dizayn asoslari", active: false },
+      { id: 10, title: "Kontent natijasini tahlil qilish", active: false },
+      { id: 11, title: "SMM orqali birinchi mijozni topish", active: false }
+    ];
+
+    const defaultState = {
+      quizIndex: 0,
+      answers: Array(questions.length).fill(null),
+      result: null,
+      completedLessons: [],
+      tryTaskDone: false,
+      lastActivity: "Hali faoliyat boshlanmadi"
+    };
+
+    const state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function go(route, params = "") {
+      location.hash = `#/${route}${params ? `?${params}` : ''}`;
+    }
+
+    function parseRoute() {
+      const hash = location.hash.replace('#/', '');
+      if (!hash) return { page: 'home', query: {} };
+      const [page, q] = hash.split('?');
+      const query = {};
+      if (q) new URLSearchParams(q).forEach((v, k) => query[k] = v);
+      return { page, query };
+    }
+
+    function updateLastActivity(text) {
+      state.lastActivity = text;
+      saveState();
+    }
+
+    function careerCard(career, active = false, extra = '') {
+      return `
+        <article class="card career-card ${active ? 'active' : ''}">
+          <div class="row" style="justify-content:space-between;align-items:center;">
+            <div class="career-title">${career}</div>
+            ${active ? '<span class="chip chip-ok">Faol yo‘nalish</span>' : '<span class="chip chip-soon">Tez orada</span>'}
+          </div>
+          <p>${active ? 'To‘liq darslar, amaliy vazifa va progress kuzatuvi mavjud.' : 'Bu kasb uchun darslar va amaliy bo‘limlar tez orada qo‘shiladi.'}</p>
+          ${extra}
+        </article>`;
+    }
+
+    function renderHeader() {
+      return `
+        <header class="topbar">
+          <div class="brand"><span class="brand-dot" aria-hidden="true"></span>TryCareer</div>
+          <span class="chip chip-accent">30 kasb</span>
+        </header>`;
+    }
+
+    function renderHome() {
+      const featured = ["SMM menejer", "Frontend Developer", "Grafik dizayner"];
+      return `
+        ${renderHeader()}
+        <section class="card hero">
+          <h1>Kasbingizni toping, sinab ko‘ring va o‘rganishni boshlang</h1>
+          <p>TryCareer yoshlar uchun mos kasbni topish, uni amalda sinab ko‘rish va kelajak yo‘nalishini tanlashga yordam beradi.</p>
+          <div class="row">
+            <button class="btn btn-primary" data-go="quiz">Testni boshlash</button>
+            <button class="btn btn-secondary" data-go="careers">Kasblarni ko‘rish</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Qanday ishlaydi?</h2>
+          <div class="grid grid-3">
+            <div><span class="chip chip-accent">1</span><p style="margin-top:8px">Testni yeching</p></div>
+            <div><span class="chip chip-accent">2</span><p style="margin-top:8px">Sizga mos kasblarni ko‘ring</p></div>
+            <div><span class="chip chip-accent">3</span><p style="margin-top:8px">Kasbni amalda sinab ko‘ring</p></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Tanlangan kasblar</h2>
+          <div class="grid grid-3">
+            ${featured.map(c => careerCard(c, c === ACTIVE_CAREER, `<button class="btn btn-ghost" data-career="${c}">Batafsil ko‘rish</button>`)).join('')}
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Imkoniyatlar</h2>
+          <div class="grid grid-2">
+            <div class="card" style="margin:0">
+              <h3>Ishlar bo‘limi</h3>
+              <p>Ish va amaliyot imkoniyatlari tez orada qo‘shiladi.</p>
+              <button class="btn btn-ghost" data-go="jobs">Jobs bo‘limiga o‘tish</button>
+            </div>
+            <div class="card" style="margin:0">
+              <h3>AI Coach</h3>
+              <p>Sizga mos o‘rganish yo‘lini tavsiya qiluvchi yordamchi tayyorlanmoqda.</p>
+              <button class="btn btn-ghost" data-go="ai">AI Coach bo‘limi</button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function computeResult() {
+      const score = { tech: 0, design: 0, marketing: 0, analytics: 0 };
+      state.answers.forEach(a => {
+        if (a === null) return;
+        if (a === 0) score.tech++;
+        if (a === 1) score.design++;
+        if (a === 2) score.marketing++;
+        if (a === 3) score.analytics++;
+      });
+      const top = Object.entries(score).sort((a,b) => b[1] - a[1]).map(([k]) => k);
+      const top3 = [profileMap[top[0]].career, profileMap[top[1]].career, profileMap[top[2]].career];
+      if (!top3.includes(ACTIVE_CAREER)) top3[2] = ACTIVE_CAREER;
+      state.result = top3;
+      updateLastActivity("Test yakunlandi va natijalar saqlandi");
+      saveState();
+    }
+
+    function renderQuiz() {
+      const idx = state.quizIndex;
+      const item = questions[idx];
+      const progress = Math.round(((idx + 1) / questions.length) * 100);
+      return `
+        ${renderHeader()}
+        <section class="card">
+          <div class="row" style="justify-content:space-between;align-items:center">
+            <h2>Kasb testi</h2>
+            <span class="chip chip-accent">${idx + 1}/${questions.length}</span>
+          </div>
+          <div class="progress-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><div class="progress-bar" style="width:${progress}%"></div></div>
+          <p><strong>${item.q}</strong></p>
+          ${item.opts.map((opt, i) => `<button class="option ${state.answers[idx]===i?'selected':''}" data-answer="${i}">${opt}</button>`).join('')}
+          <div class="row" style="margin-top:10px;">
+            <button class="btn btn-secondary" data-quiz="back" ${idx===0?'disabled':''}>Orqaga</button>
+            ${idx < questions.length - 1
+              ? '<button class="btn btn-primary" data-quiz="next">Keyingi</button>'
+              : '<button class="btn btn-primary" data-quiz="finish">Natijalarni ko‘rish</button>'}
+          </div>
+        </section>
+      `;
+    }
+
+    function resultCard(name) {
+      const detail = careerDetails[name] || { about: "Bu kasb bo‘yicha modul tez orada qo‘shiladi.", difficulty: "O‘rta", time: "Tez orada" };
+      const active = name === ACTIVE_CAREER;
+      const reason = active ? "Sizning javoblaringiz muloqot, kontent va auditoriya o‘sishiga mos keldi." : "Testdagi javoblaringiz bu yo‘nalishga qiziqishingiz borligini ko‘rsatdi.";
+      return `
+        <article class="card career-card ${active ? 'active' : ''}">
+          <div class="row" style="justify-content:space-between;align-items:center;">
+            <h3 style="margin:0">${name}</h3>
+            ${active ? '<span class="chip chip-ok">To‘liq yo‘l mavjud</span>' : '<span class="chip chip-soon">Tez orada</span>'}
+          </div>
+          <p><strong>Qisqa tavsif:</strong> ${detail.about}</p>
+          <p><strong>Nega mosligi:</strong> ${reason}</p>
+          <p><strong>Qiyinlik darajasi:</strong> ${detail.difficulty}</p>
+          <p><strong>O‘rganish vaqti:</strong> ${detail.time}</p>
+          <button class="btn ${active ? 'btn-primary' : 'btn-ghost'}" data-career="${name}">Batafsil ko‘rish</button>
+        </article>
+      `;
+    }
+
+    function renderResults() {
+      const rec = state.result || [ACTIVE_CAREER, "Frontend Developer", "Business Analyst"];
+      return `
+        ${renderHeader()}
+        <section class="card">
+          <h2>Natijalar</h2>
+          <p>Siz uchun eng mos 3 ta yo‘nalish quyidagilar:</p>
+          <div class="grid grid-3">${rec.slice(0, 3).map(resultCard).join('')}</div>
+          <div class="row">
+            <button class="btn btn-secondary" data-go="quiz">Testni qayta ishlash</button>
+            <button class="btn btn-primary" data-go="dashboard">Dashboardga o‘tish</button>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderCareers() {
+      return `
+        ${renderHeader()}
+        <section class="card">
+          <h2>Barcha kasblar</h2>
+          <p>Hozircha faqat <strong>SMM menejer</strong> to‘liq faol. Qolgan kasblar tez orada ochiladi.</p>
+          <div class="grid grid-2">
+            ${careerCatalog.map(name => careerCard(name, name===ACTIVE_CAREER, `<button class="btn btn-ghost" data-career="${name}">Batafsil ko‘rish</button>`)).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderSMM() {
+      const completed = state.completedLessons.filter(id => id <= 5).length;
+      const percent = Math.round((completed / 5) * 100);
+      return `
+        ${renderHeader()}
+        <section class="card">
+          <h2>SMM menejer</h2>
+          <span class="chip chip-ok">Faol yo‘nalish</span>
+        </section>
+
+        <section class="card"><h3>Kasb haqida</h3><p>SMM menejer ijtimoiy tarmoqlarda brendni rivojlantirish, auditoriyani oshirish, kontent reja tuzish va postlar bilan ishlashga mas’ul bo‘ladi.</p></section>
+        <section class="card"><h3>Nega bu kasb sizga mos bo‘lishi mumkin</h3><p>Agar siz muloqotni, ijodiy fikrlashni va raqamli platformalarda auditoriya bilan ishlashni yoqtirsangiz, bu yo‘nalish siz uchun yaxshi start bo‘ladi.</p></section>
+
+        <section class="card">
+          <h3>Kerakli skilllar</h3>
+          <ul class="list"><li>Auditoriyani tushunish</li><li>Kontent reja tuzish</li><li>Caption yozish</li><li>Vizual kontent bilan ishlash</li><li>Analitika</li><li>Kreativ fikrlash</li></ul>
+        </section>
+
+        <section class="card">
+          <h3>Ishlatiladigan vositalar</h3>
+          <div class="row"><span class="chip chip-accent">Instagram</span><span class="chip chip-accent">Telegram</span><span class="chip chip-accent">Canva</span><span class="chip chip-accent">Notion</span><span class="chip chip-accent">Google Docs</span><span class="chip chip-accent">Meta Business Suite</span></div>
+        </section>
+
+        <section class="card">
+          <h3>7 kunlik boshlang‘ich plan</h3>
+          <ul class="list"><li>1-kun: SMM nima ekanligini tushunish</li><li>2-kun: Auditoriyani o‘rganish</li><li>3-kun: Kontent plan nima ekanini o‘rganish</li><li>4-kun: Caption yozish mashqi</li><li>5-kun: Instagram post g‘oyalarini topish</li><li>6-kun: Telegram uchun kontent tayyorlash</li><li>7-kun: 1 haftalik mini content plan tuzish</li></ul>
+        </section>
+
+        <section class="card">
+          <h3>30 kunlik o‘rganish plan</h3>
+          <ul class="list"><li>1-hafta: SMM asoslari</li><li>2-hafta: Kontent reja va copywriting</li><li>3-hafta: Vizual va reels ishlash</li><li>4-hafta: Analitika va mini portfolio</li></ul>
+        </section>
+
+        <section class="card">
+          <h3>Try task</h3>
+          <p>“Yoshlar uchun mo‘ljallangan brendga 3 kunlik kontent reja va 1 ta Instagram caption yozing.”</p>
+          <button class="btn ${state.tryTaskDone ? 'btn-success' : 'btn-primary'}" data-action="toggle-task">${state.tryTaskDone ? 'Bajarildi ✅' : 'Bajarildi deb belgilash'}</button>
+        </section>
+
+        <section class="card">
+          <h3>Progress</h3>
+          <p>Ko‘rilgan darslar: <strong>${completed}/5</strong></p>
+          <div class="progress-wrap"><div class="progress-bar" style="width:${percent}%"></div></div>
+          <p>${percent}% yakunlandi</p>
+        </section>
+
+        <section class="card">
+          <h3>Video darslar</h3>
+          ${smmLessons.map(lesson => {
+            if (!lesson.active) {
+              return `<article class="card lesson-card locked" style="margin:10px 0 0;"><div class="row" style="justify-content:space-between;align-items:center;"><strong>${lesson.id}. ${lesson.title}</strong><span class="chip chip-soon">Tez orada</span></div><p>Bu dars tez orada qo‘shiladi</p></article>`;
+            }
+            const done = state.completedLessons.includes(lesson.id);
+            return `<article class="card lesson-card" style="margin:10px 0 0;"><h4 style="margin:0 0 8px">${lesson.title}</h4><p>${lesson.desc}</p><iframe src="${lesson.url}" title="${lesson.title}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><button class="btn ${done ? 'btn-success' : 'btn-ghost'}" data-action="watch" data-id="${lesson.id}">${done ? 'Ko‘rildi ✅' : 'Ko‘rdim'}</button></article>`;
+          }).join('')}
+        </section>
+
+        <section class="card">
+          <h3>Keyingi qadamlar</h3>
+          <ul class="list"><li>Mini portfolio tayyorlang.</li><li>1 ta demo loyiha ochib post rejasi yozing.</li><li>Jobs bo‘limini kuzatib boring.</li></ul>
+          <button class="btn btn-secondary" data-go="jobs">Jobs bo‘limini ochish</button>
+        </section>
+      `;
+    }
+
+    function renderDashboard() {
+      const testDone = Array.isArray(state.result) && state.result.length > 0;
+      const lessonsDone = state.completedLessons.filter(id => id <= 5).length;
+      const progress = Math.round((((testDone ? 1 : 0) + (state.tryTaskDone ? 1 : 0) + (lessonsDone / 5)) / 3) * 100);
+      return `
+        ${renderHeader()}
+        <section class="card">
+          <h2>Dashboard</h2>
+          <div class="grid grid-2">
+            <div class="card" style="margin:0"><h3>Test holati</h3><p>${testDone ? 'Yakunlangan' : 'Boshlanmagan'}</p></div>
+            <div class="card" style="margin:0"><h3>Tavsiya qilingan kasb</h3><p>${testDone ? state.result[0] : 'Hali aniqlanmagan'}</p></div>
+            <div class="card" style="margin:0"><h3>Ko‘rilgan SMM darslar soni</h3><p>${lessonsDone}/5</p></div>
+            <div class="card" style="margin:0"><h3>Try task holati</h3><p>${state.tryTaskDone ? 'Bajarilgan' : 'Bajarilmagan'}</p></div>
+            <div class="card" style="margin:0"><h3>Progress foizi</h3><p>${progress}%</p></div>
+            <div class="card" style="margin:0"><h3>So‘nggi faoliyat</h3><p>${state.lastActivity}</p></div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button class="btn btn-primary" data-go="smm">SMM bo‘limiga o‘tish</button>
+            <button class="btn btn-secondary" data-go="results">Natijalarni ko‘rish</button>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderAICoach() {
+      return `
+        ${renderHeader()}
+        <section class="card empty-state">
+          <h2>AI Coach</h2>
+          <span class="chip chip-soon">Tez orada</span>
+          <p style="margin-top:12px"><strong>Suhbat yordamchisi tez orada ishga tushadi.</strong></p>
+          <p>Keyingi versiyada siz AI yordamchidan qaysi kasb sizga mosligi, nimadan boshlash kerakligi va qanday o‘rganish yo‘li kerakligi haqida so‘rashingiz mumkin bo‘ladi.</p>
+          <button class="btn btn-primary" data-go="soon">Tez orada sahifasi</button>
+        </section>
+      `;
+    }
+
+    function renderJobs() {
+      return `
+        ${renderHeader()}
+        <section class="card empty-state">
+          <h2>Jobs</h2>
+          <span class="chip chip-soon">Tez orada</span>
+          <p style="margin-top:12px"><strong>Ish imkoniyatlari tez orada qo‘shiladi.</strong></p>
+          <p>Kelajakdagi versiyada ish beruvchilar kurslarni tugatgan o‘quvchilarni shu platforma orqali topishlari mumkin bo‘ladi.</p>
+          <button class="btn btn-primary" data-go="soon">Tez orada sahifasi</button>
+        </section>
+      `;
+    }
+
+    function renderComingSoon() {
+      return `
+        ${renderHeader()}
+        <section class="card empty-state">
+          <h2>Tez orada</h2>
+          <p>Bu bo‘lim ustida ishlayapmiz. Tez orada siz uchun ochiladi.</p>
+          <p>Hozircha siz SMM bo‘limini sinab ko‘rishingiz mumkin.</p>
+          <div class="row" style="justify-content:center">
+            <button class="btn btn-primary" data-go="smm">SMM bo‘limiga o‘tish</button>
+            <button class="btn btn-secondary" data-go="home">Bosh sahifaga qaytish</button>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderNotFound() {
+      return `${renderHeader()}<section class="card empty-state"><h2>Sahifa topilmadi</h2><button class="btn btn-primary" data-go="home">Bosh sahifa</button></section>`;
+    }
+
+    function render() {
+      const { page } = parseRoute();
+      const app = document.getElementById('app');
+      const pages = {
+        home: renderHome,
+        quiz: renderQuiz,
+        results: renderResults,
+        careers: renderCareers,
+        smm: renderSMM,
+        dashboard: renderDashboard,
+        ai: renderAICoach,
+        jobs: renderJobs,
+        soon: renderComingSoon
+      };
+      app.innerHTML = (pages[page] || renderNotFound)();
+      paintNav(page);
+      bindEvents();
+    }
+
+    function paintNav(page) {
+      const mapping = { home: 'home', quiz: 'quiz', careers: 'careers', dashboard: 'dashboard', ai: 'ai', results: 'quiz', smm: 'careers', jobs: 'home', soon: 'home' };
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.nav === mapping[page]);
+      });
+    }
+
+    function openCareer(name) {
+      if (name === ACTIVE_CAREER) {
+        updateLastActivity('SMM bo‘limi ochildi');
+        go('smm');
+      } else {
+        updateLastActivity(`${name} bo‘limi tez orada holatida ochildi`);
+        go('soon');
+      }
+    }
+
+    function bindEvents() {
+      document.querySelectorAll('[data-go]').forEach(el => {
+        el.addEventListener('click', () => go(el.dataset.go));
+      });
+
+      document.querySelectorAll('[data-career]').forEach(el => {
+        el.addEventListener('click', () => openCareer(el.dataset.career));
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(el => {
+        el.addEventListener('click', () => go(el.dataset.nav));
+      });
+
+      document.querySelectorAll('[data-answer]').forEach(el => {
+        el.addEventListener('click', () => {
+          state.answers[state.quizIndex] = Number(el.dataset.answer);
+          saveState();
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-quiz]').forEach(el => {
+        el.addEventListener('click', () => {
+          const action = el.dataset.quiz;
+          if (action === 'back' && state.quizIndex > 0) state.quizIndex--;
+          if (action === 'next' && state.quizIndex < questions.length - 1) state.quizIndex++;
+          if (action === 'finish') {
+            computeResult();
+            state.quizIndex = questions.length - 1;
+            go('results');
+            return;
+          }
+          saveState();
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-action="watch"]').forEach(el => {
+        el.addEventListener('click', () => {
+          const id = Number(el.dataset.id);
+          if (!state.completedLessons.includes(id)) state.completedLessons.push(id);
+          updateLastActivity(`${id}-dars ko‘rildi`);
+          saveState();
+          render();
+        });
+      });
+
+      const taskBtn = document.querySelector('[data-action="toggle-task"]');
+      if (taskBtn) {
+        taskBtn.addEventListener('click', () => {
+          state.tryTaskDone = !state.tryTaskDone;
+          updateLastActivity(`Try task holati: ${state.tryTaskDone ? 'bajarildi' : 'bekor qilindi'}`);
+          saveState();
+          render();
+        });
+      }
+    }
+
+    window.addEventListener('hashchange', render);
+    if (!location.hash) go('home');
+    render();
+  </script>
+</body>
+</html>
